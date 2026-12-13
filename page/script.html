@@ -1,0 +1,609 @@
+<meta charset="utf-8">
+<title>Сценарій</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Script to cards and back. Same tokens, sizes and radii as page/storyboard.html. One accent (blue): the active variant, the primary button and the focus ring. Red marks only a delete. */
+:root{color-scheme:dark;
+--bg:#0B0C0F;--surface:#15171B;--surface-lo:#111316;--raise:#1B1D22;--panel:#121417;--veil:rgba(11,12,15,.82);
+--line:#26292E;--line2:#3A3D43;--dot:#1A1C20;
+--ink:#EBEDEF;--ink2:#C7C9CD;--muted:#A3A6AD;--dim:#80838A;
+--accent:#6DA7FD;--accent-soft:rgba(109,167,253,.14);--accent-line:rgba(109,167,253,.45);
+--user:#DEA182;--script:#B99FD8;--research:#77C2C1;--universe:#D4BC75;--gen:#78B5DC;--provider:#A1AAD3;--qc:#8CC697;--incident:#E5807E;--tool:#9A9FA6;--deliver:#E5D9C5;
+--ok:#7BC495;--wait:#E0B861;--bad:#ED756E;--bad-bg:#211416;--bad-line:rgba(237,117,110,.85);--bad-glow:rgba(237,117,110,.2);
+--note:#E6D28E;--note-ink:#2A2410;--note-ink2:#6B5A20;--shadow:rgba(0,0,0,.4);
+--fs1:11px;--fs2:12px;--fs3:14px;--fs4:18px;--r1:4px;--r2:8px;--r3:12px;
+--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 var(--fs3)/20px var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(109,167,253,.35)}
+button,input,textarea{font-family:inherit}
+code{font:400 var(--fs1)/16px var(--mono);color:var(--dim)}
+/* Top bar: title, version, tools */
+#top{position:sticky;top:0;z-index:20;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;background:var(--veil);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:1120px;margin:0 auto}
+#top h1{flex:0 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 var(--fs3)/20px var(--sans);letter-spacing:-.005em}
+.stat{font:400 var(--fs1)/16px var(--mono);color:var(--dim)} .stat b{font-weight:500;color:var(--muted)}
+.tb{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+/* Buttons: one ghost look, blue for the action that moves forward */
+.act{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r2);background:transparent;color:var(--ink);font:500 var(--fs2)/16px var(--sans);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.act:hover:not(:disabled){border-color:var(--line2);background:var(--raise)}
+.act[data-acc]{border-color:var(--accent-line);color:var(--accent)} .act[data-acc]:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.act:disabled{opacity:.45;cursor:default}
+.act:focus-visible,.chip button:focus-visible,.plus:focus-visible,.lt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body[data-busy] .act,body[data-busy] .chip button{pointer-events:none;opacity:.6}
+main{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
+.msg{margin:48px 0 16px;color:var(--muted);text-align:center}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+/* New script */
+.new{display:grid;gap:8px;max-width:720px;margin:0 auto}
+.new label{font:500 var(--fs1)/16px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.new label+input+label{margin-top:8px}
+.ta,.new input,.new textarea{display:block;width:100%;padding:8px 12px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--surface-lo);color:var(--ink);font:400 var(--fs3)/20px var(--sans);resize:vertical}
+.ta:focus-visible,.new input:focus-visible,.new textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.new input{height:40px}
+.new textarea{min-height:min(60vh,420px)} .new #ni{min-height:min(40vh,240px)}
+.seg{display:inline-flex;justify-self:start;margin-bottom:8px;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.seg button{height:32px;padding:0 16px;border:0;background:transparent;color:var(--muted);font:500 var(--fs2)/16px var(--sans);cursor:pointer;transition:background .12s,color .12s}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover:not(:disabled){color:var(--ink);background:var(--raise)}
+.seg button[aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
+.seg button:disabled{opacity:.45;cursor:default}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
+.stat.err{color:var(--bad)}
+/* Cards: a scene is a group header, the blocks after it hang under it */
+.grp+.grp{margin-top:8px}
+.kids{margin-left:12px;padding-left:16px;border-left:1px solid var(--line)}
+.nohead>.kids{margin-left:0;padding-left:0;border-left:0}
+.card{padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2)}
+.card.k-scene{padding:16px;background:var(--panel);border-color:var(--line2);border-radius:var(--r3)}
+.ch{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;font:500 var(--fs1)/16px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.spk{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink2)}
+.bh{flex:none;margin-left:auto;letter-spacing:0;text-transform:none}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.k-scene .txt{font:600 var(--fs4)/24px var(--sans);letter-spacing:-.01em}
+.vs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chip{display:inline-flex;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.chip button{height:28px;min-width:28px;padding:0 8px;border:0;background:transparent;color:var(--muted);font:500 var(--fs1)/16px var(--mono);cursor:pointer}
+.chip button:hover{background:var(--raise);color:var(--ink)}
+.chip.on{border-color:var(--accent);background:var(--accent-soft)} .chip.on .cb{color:var(--accent)}
+.chip .cx{min-width:24px;padding:0 6px;border-left:1px solid var(--line);color:var(--dim)} .chip .cx:hover{color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0} .mv{display:inline-flex;gap:6px}
+.card .act,.ed .act{height:28px;padding:0 10px;font-size:var(--fs1);color:var(--muted)} .card .act:hover:not(:disabled),.ed .act:hover:not(:disabled){color:var(--ink)}
+.card .act[data-acc],.ed .act[data-acc]{color:var(--accent)}
+.act.bad{margin-left:auto} .card .act.bad:hover:not(:disabled){border-color:var(--bad-line);background:var(--bad-bg);color:var(--bad)}
+.ed{display:grid;gap:8px;margin:4px 0 0;min-width:0} .ed .acts{margin:0} .ta{scroll-margin:72px 0 24px}
+/* AI: a quiet running state (pulsing dot, elapsed time) and the drama notes on cards */
+.dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.act[data-run]:disabled{opacity:1;color:var(--accent);border-color:var(--accent-line)}
+.card.run{border-color:var(--accent-line)}
+.nts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.nc{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 2px 0 8px;border-radius:var(--r1);background:rgba(224,184,97,.14);color:var(--wait);font:500 var(--fs1)/16px var(--sans)}
+.nc .fx{flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.nc button{display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:var(--r1);background:transparent;color:inherit;font:500 var(--fs2)/16px var(--sans);opacity:.7;cursor:pointer}
+.nc button:hover{opacity:1;background:rgba(255,255,255,.06)} .nc button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;opacity:1}
+/* The thin plus between cards */
+.gap{position:relative;display:flex;align-items:center;justify-content:center;height:20px}
+.gap::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line);opacity:0;transition:opacity .12s}
+.plus{position:relative;display:grid;place-items:center;width:20px;height:20px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--dim);font:500 var(--fs2)/16px var(--sans);cursor:pointer;opacity:.4;transition:opacity .12s,color .12s,border-color .12s}
+.gap:hover::before,.gap:focus-within::before{opacity:1}
+.gap:hover .plus,.plus:focus-visible{opacity:1;color:var(--ink);border-color:var(--line2)}
+.gap.open{display:block;height:auto;padding:4px 0} .gap.open::before{display:none}
+/* Log */
+#log{position:sticky;top:64px;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.lt{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 4px;padding:0;border:0;background:transparent;color:var(--dim);font:500 var(--fs1)/16px var(--sans);letter-spacing:.06em;text-transform:uppercase;text-align:left;cursor:default}
+.lt svg{display:none;margin-left:auto;transition:transform .12s}
+#logl{margin:0;padding:0;list-style:none}
+.le{padding:8px 0;border-top:1px solid var(--line)} .le:first-child{border-top:0}
+.l1,.l4{display:flex;align-items:center;gap:8px;min-width:0}
+.l1{font:400 var(--fs2)/16px var(--sans);color:var(--muted)} .l1 b{font:500 var(--fs1)/16px var(--mono);color:var(--dim)} .le.cur .l1 b{color:var(--accent)}
+.who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.now{margin-left:auto;padding:0 6px;border-radius:var(--r1);background:var(--accent-soft);color:var(--accent);font:500 var(--fs1)/16px var(--sans);font-style:normal} .now.same{background:transparent;color:var(--dim)}
+.l2{margin:2px 0 0;font:400 var(--fs2)/16px var(--sans);color:var(--ink);overflow-wrap:anywhere}
+.l3{margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 var(--fs1)/16px var(--sans);color:var(--dim)}
+.l4{justify-content:space-between;margin:4px 0 0}
+.le .act,.more .act{height:24px;padding:0 8px;font-size:var(--fs1);color:var(--muted)}
+.more{padding:8px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;transform:translateX(-50%);width:max-content;max-width:min(480px,calc(100vw - 32px));padding:8px 16px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--raise);color:var(--ink);font:400 var(--fs2)/16px var(--sans);box-shadow:0 8px 32px var(--shadow)}
+@media (max-width:900px){
+.cols{grid-template-columns:minmax(0,1fr);gap:24px}
+#log{position:static;max-height:none;overflow:visible}
+.lt{height:32px;margin:0;cursor:pointer} .lt svg{display:block}
+#log.shut .lt svg{transform:rotate(-90deg)} #log.shut #logb{display:none}
+}
+@media (max-width:640px){
+#top{position:static}
+main{padding:16px 16px 48px}
+.tb{flex:0 0 100%;margin-left:0}
+.kids{margin-left:2px;padding-left:10px}
+.card,.card.k-scene{padding:12px}
+}
+@media (pointer:coarse){.act{height:40px}.card .act,.ed .act{height:36px}.le .act,.more .act{height:32px}.chip button{height:36px;min-width:36px}.gap{height:28px}.plus{width:28px;height:28px}.ta,.new input,.new textarea{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.act,.seg button,.gap::before,.plus,.lt svg{transition:none}.dot{animation:none}}
+</style>
+<header id="top">
+<div class="bar">
+<h1 id="ttl">Сценарій</h1>
+<span class="stat" id="ver" hidden>версія <b id="hv"></b></span>
+<div class="tb" id="tools" hidden>
+<button type="button" class="act" id="dr" title="Opus читає сценарій і ставить позначки на картках">Драматургія</button>
+<a class="act" id="exp">Експорт</a>
+<button type="button" class="act" id="cp">Копіювати сценарій</button>
+<a class="act" href="/script">Новий</a>
+</div>
+</div>
+</header>
+<main id="app"><p class="msg">Завантаження…</p></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const ID_RE = /^[a-z0-9]{1,16}$/, HASH_RE = /^[0-9a-f]{64}$/, VAR_RE = /^v\d+$/;
+const okId = s => typeof s === "string" && ID_RE.test(s);
+const okHash = s => typeof s === "string" && HASH_RE.test(s);
+const KINDS = {scene: "Сцена", action: "Дія", dialogue: "Репліка"};
+const OPS = {create: "Створено", edit: "Змінено текст", add_variant: "Новий варіант", add_variants: "Варіанти ШІ", activate: "Обрано варіант", drop_variant: "Прибрано варіант",
+  insert: "Додано блок", remove: "Видалено блок", move: "Переставлено", restore: "Повернуто версію"};
+const MODEL = {opus: "Opus", sonnet: "Sonnet"};
+const NOTE = {weak_hook: "Слабкий початок", no_want: "Не видно бажання героя", no_turn: "Сцена без повороту", tells: "Каже замість показати", no_payoff: "Без розв'язки",
+  cliche: "Штамп", not_shootable: "Не знімається одним шотом", slow: "Затягнуто", off_style: "Не в стилі"};   // drama codes: the page's own words, never the model's text
+const JOB_RE = /^[0-9a-f]{16}$/, JOB_MAX = 6 * 60 * 1000, JOB_KEY = "smart-canvas.script.job:";
+const MSG = {
+  stale: "Хтось змінив сценарій. Показано свіжу версію.",
+  no_block: "Такого блоку вже нема.",
+  no_variant: "Такого варіанта вже нема.",
+  active_variant: "Активний варіант не можна прибрати.",
+  no_version: "Такої версії нема.",
+  bad_op: "Дію не прийнято: текст порожній або це останній блок.",
+  too_big: "Завелико: блок до 8 000 знаків, до 8 варіантів, до 400 блоків.",
+  same_state: "Нічого не змінилось.",
+  no_script: "Такого сценарію нема.",
+  full: "На сервері забагато сценаріїв.",
+  ai_auth: "Claude на сервері не авторизований.",
+  ai_busy: "ШІ вже працює над цим сценарієм.",
+  ai_quota: "Ліміт запитів до ШІ на годину вичерпано.",
+  ai_timeout: "Модель не встигла. Спробуйте ще раз.",
+  ai_failed: "Модель не відповіла.",
+  ai_bad_output: "Модель відповіла не за форматом.",
+  no_job: "Задачу втрачено. Спробуйте ще раз.",
+  net: "Нема зв'язку з сервером."
+};
+const app = $("app");
+let S = null;          // the script on screen: {id, head, state, log}
+let ui = null;         // the open inline editor: {kind: "edit" | "variant" | "insert", b: block id (insert: the block it goes after), draft, focus}
+let busy = false, logMax = 100, toastTimer = 0;
+let job = null;        // the AI task running for this script: {kind: "variants" | "drama", block, at}; one at a time
+let notes = new Map(); // drama notes by block id, in memory until the next run: [{code, fixed}]
+
+/* ---------- small helpers ---------- */
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+}
+function who() {   // the name the recorder asked for; the recorder shows the gate itself
+  let n = "";
+  try { n = localStorage.getItem("smart-canvas.rec.name") || ""; } catch (e) { /* private mode */ }
+  return n.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40) || "гість";
+}
+async function api(url, body) {   // never throws; json is null unless the body is a JSON object
+  try {
+    const r = await fetch(url, body === undefined ? {cache: "no-store"} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    let json = null;
+    try { json = await r.json(); } catch (e) { /* not JSON */ }
+    return {ok: r.ok, status: r.status, json: json && typeof json === "object" ? json : null};
+  } catch (e) { return {ok: false, status: 0, json: null}; }
+}
+const say = (code, idea) => idea && code === "ai_busy" ? "Сервер зараз зайнятий. Спробуйте за хвилину." : own(MSG, code) ? MSG[code] : "Не вийшло. Спробуйте ще раз.";
+const why = (r, idea) => say(r.json && typeof r.json.code === "string" ? r.json.code : r.status === 0 ? "net" : r.status === 413 ? "too_big" : "", idea);
+const one = (t, n) => { t = String(t ?? "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const mmss = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function when(at) {   // local HH:MM, with the date when it is not today
+  const d = new Date(at);
+  if (isNaN(d)) return "";
+  const p = n => String(n).padStart(2, "0"), now = new Date(), t = p(d.getHours()) + ":" + p(d.getMinutes());
+  if (d.toDateString() === now.toDateString()) return t;
+  return p(d.getDate()) + "." + p(d.getMonth() + 1) + (d.getFullYear() === now.getFullYear() ? "" : "." + d.getFullYear()) + " " + t;
+}
+
+/* ---------- state ---------- */
+function cleanState(s) {   // server data is untrusted: known kinds, validated ids, texts as strings
+  if (!s || typeof s !== "object" || !Array.isArray(s.blocks)) return null;
+  const blocks = [];
+  for (const b of s.blocks) {
+    if (!b || !okId(b.id) || !Array.isArray(b.variants)) continue;
+    const variants = b.variants.filter(v => v && okId(v.id)).map(v => ({id: v.id, text: String(v.text ?? "")}));
+    if (!variants.length) continue;
+    blocks.push({id: b.id, kind: own(KINDS, b.kind) ? b.kind : "action", speaker: String(b.speaker ?? ""), hash: /^[0-9a-f]{12}$/.test(b.hash) ? b.hash : "",
+      active: variants.some(v => v.id === b.active) ? b.active : variants[0].id, variants});
+  }
+  return {title: String(s.title ?? ""), blocks};
+}
+const blockOf = id => S.state.blocks.find(b => b.id === id);
+const textOf = id => { const b = blockOf(id), v = b && b.variants.find(x => x.id === b.active); return v ? v.text : ""; };
+const exportUrl = () => "/api/scripts/" + S.id + "/export?v=" + S.head;
+
+function take(j, closeEditor) {   // a response with {head, state, log}: show it
+  const st = cleanState(j.state);
+  if (!st || !okHash(j.head)) return false;
+  S.head = j.head; S.state = st;
+  if (Array.isArray(j.log)) S.log = j.log;
+  if (closeEditor || (ui && ui.b && !blockOf(ui.b))) ui = null;
+  paint();
+  return true;
+}
+async function send(op, closeEditor) {   // one op: base is the head we last saw; true when the server took it
+  if (busy) return false;
+  busy = true; document.body.dataset.busy = "1";
+  try {
+    const r = await api("/api/scripts/" + S.id + "/ops", {name: who(), base: S.head, op});
+    if (r.ok && r.json && take(r.json, closeEditor)) return true;
+    if (r.status === 409 && r.json && r.json.code === "stale" && take(r.json)) { toast(MSG.stale); return false; }
+    if (closeEditor && r.json && r.json.code === "same_state") { ui = null; paint(); }
+    toast(why(r));
+    return false;
+  } finally { busy = false; delete document.body.dataset.busy; }
+}
+
+/* ---------- render ---------- */
+function editorHtml(label, ok) {
+  return '<div class="ed"><textarea class="ta" rows="4" maxlength="8000" aria-label="' + label + '"></textarea>' +
+    '<div class="acts"><button type="button" class="act" data-acc data-act="save">' + ok + '</button><button type="button" class="act" data-act="cancel">Скасувати</button></div></div>';
+}
+function gapHtml(after) {   // the thin plus; "" = before the first card
+  if (ui && ui.kind === "insert" && ui.b === after) return '<div class="gap open">' + editorHtml("Текст нового блоку", "Додати") + "</div>";
+  return '<div class="gap"><button type="button" class="plus" data-act="ins" data-after="' + after + '" aria-label="Додати блок тут" title="Додати блок">+</button></div>';
+}
+const runLabel = l => '<i class="dot"></i><span class="aiw" data-l="' + l + '">' + l + " · " + mmss(Date.now() - job.at) + "</span>";   // l: our own word, the clock ticks in place
+function notesHtml(id) {   // drama notes: our words per code, a dot when the fix was added as a variant
+  const list = notes.get(id);
+  return !list || !list.length ? "" : '<div class="nts" role="group" aria-label="Позначки драматургії">' + list.map(n =>
+    '<span class="nc"' + (n.fixed ? ' title="Виправлення додано як варіант"' : "") + ">" + (n.fixed ? '<i class="fx"></i>' : "") + esc(NOTE[n.code]) +
+    '<button type="button" data-act="hide" data-b="' + id + '" data-code="' + n.code + '" aria-label="Сховати позначку">×</button></span>').join("") + "</div>";
+}
+function cardHtml(b, i, n) {
+  const act = b.variants.find(v => v.id === b.active), mine = ui && ui.b === b.id && ui.kind !== "insert", run = !!job && job.kind === "variants" && job.block === b.id;
+  let h = '<article class="card k-' + b.kind + (run ? " run" : "") + '" data-b="' + b.id + '"><div class="ch"><span>' + KINDS[b.kind] + "</span>";
+  if (b.speaker) h += '<span class="spk">' + esc(b.speaker) + "</span>";
+  if (b.hash) h += '<code class="bh" title="Хеш тексту блоку">' + esc(b.hash) + "</code>";
+  h += "</div>";
+  h += mine && ui.kind === "edit" ? editorHtml("Текст блоку", "Зберегти") : '<div class="txt">' + esc(act.text) + "</div>";
+  h += notesHtml(b.id);
+  if (b.variants.length > 1) {
+    h += '<div class="vs" role="group" aria-label="Варіанти">';
+    b.variants.forEach((v, k) => {
+      const on = v.id === b.active, no = VAR_RE.test(v.id) ? v.id.slice(1) : String(k + 1), at = ' data-b="' + b.id + '" data-v="' + v.id + '"';
+      h += '<span class="chip' + (on ? " on" : "") + '"><button type="button" class="cb" data-act="activate"' + at + ' aria-pressed="' + on + '" aria-label="Варіант ' + no + '" title="' + esc(one(v.text, 120)) + '">' + no + "</button>";
+      if (!on) h += '<button type="button" class="cx" data-act="drop"' + at + ' aria-label="Прибрати варіант ' + no + '" title="Прибрати варіант">×</button>';
+      h += "</span>";
+    });
+    h += "</div>";
+  }
+  if (mine && ui.kind === "variant") h += editorHtml("Текст нового варіанта", "Зберегти");
+  if (!mine) {
+    const at = ' data-b="' + b.id + '"';
+    h += '<div class="acts"><button type="button" class="act" data-act="edit"' + at + ">Змінити</button>" +
+      '<button type="button" class="act" data-act="variant"' + at + ">+ Варіант</button>" +
+      '<button type="button" class="act" data-act="ai"' + at + (job ? " disabled" : "") + (run ? ' data-run aria-busy="true"' : "") + ' title="Sonnet пише до 3 варіантів цього блоку">' + (run ? runLabel("Sonnet") : "Варіанти ШІ") + "</button>" +
+      '<span class="mv"><button type="button" class="act" data-act="up"' + at + ' aria-label="Вгору"' + (i ? "" : " disabled") + ">↑</button>" +
+      '<button type="button" class="act" data-act="down"' + at + ' aria-label="Вниз"' + (i < n - 1 ? "" : " disabled") + ">↓</button></span>" +
+      '<button type="button" class="act bad" data-act="rm"' + at + (n > 1 ? "" : " disabled") + ">Видалити</button></div>";
+  }
+  return h + "</article>";
+}
+function cardsHtml() {   // a scene opens a group; blocks before the first scene sit in a headless one
+  const bs = S.state.blocks, n = bs.length;
+  let html = gapHtml(""), head = "", kids = "";
+  const flush = () => { if (head || kids) html += '<div class="grp' + (head ? "" : " nohead") + '">' + head + '<div class="kids">' + kids + "</div></div>"; head = kids = ""; };
+  bs.forEach((b, i) => {
+    if (b.kind === "scene") { flush(); head = cardHtml(b, i, n); kids = gapHtml(b.id); }
+    else kids += cardHtml(b, i, n) + gapHtml(b.id);
+  });
+  flush();
+  return html;
+}
+function logRow(e, first, newest) {   // newest: the last row, which is the head; an older row with the same hash is the same version
+  const op = e.op && typeof e.op === "object" ? e.op : {}, hash = okHash(e.hash) ? e.hash : "", cur = hash !== "" && hash === S.head;
+  let label = own(OPS, op.type) ? OPS[op.type] : "Зміна";
+  if (op.type === "restore" && first.has(op.hash)) label += " #" + (+first.get(op.hash) || 0);
+  if ((op.type === "activate" || op.type === "drop_variant") && VAR_RE.test(op.variant)) label += " " + op.variant.slice(1);
+  if (op.type === "create" && own(MODEL, op.ai)) label = "Створено з ідеї · " + MODEL[op.ai];
+  if (op.type === "add_variants" && op.code) label = own(NOTE, op.code) ? "Драматургія: " + NOTE[op.code] : "Драматургія";
+  const b = one(e.before, 1e9), a = one(e.after, 1e9);
+  let delta = "", tip = one(b, 300) + " → " + one(a, 300);
+  if (op.type === "create") { delta = one(b, 80); tip = one(b, 600); }   // an idea: the text the script came from
+  else if (op.type === "add_variants") {   // the proposals, joined by the server; the active text did not change
+    const p = a.split(" --- ");
+    delta = one(p[0], 70) + (p.length > 1 ? " +" + (p.length - 1) : ""); tip = one(a, 600);
+  } else if (b === a) delta = one(a, 80);
+  else {   // both texts start just before the first difference, so the part that changed stays visible in one line
+    let k = 0;
+    while (k < b.length && k < a.length && b[k] === a[k]) k++;
+    const s = Math.max(0, k - 12), cut = t => (s ? "…" : "") + t.slice(s);
+    delta = (one(cut(b), 38) || "(нема)") + " → " + (one(cut(a), 38) || "(нема)");
+  }
+  return '<li class="le' + (cur && newest ? " cur" : "") + '"><div class="l1"><b>#' + (+e.seq || 0) + '</b><span class="who">' + esc(e.who) + "</span><time>" + esc(when(e.at)) + "</time>" +
+    (cur ? '<em class="now' + (newest ? "" : " same") + '">' + (newest ? "зараз" : "як зараз") + "</em>" : "") + '</div><div class="l2">' + esc(label) + (okId(e.block) ? " <code>" + esc(e.block) + "</code>" : "") + "</div>" +
+    (delta ? '<div class="l3" title="' + esc(tip) + '">' + esc(delta) + "</div>" : "") +
+    '<div class="l4"><code>' + esc(hash.slice(0, 12)) + "</code>" + (hash && !cur ? '<button type="button" class="act" data-restore="' + hash + '">Повернути</button>' : "") + "</div></li>";
+}
+function logHtml() {   // newest first
+  const log = S.log, first = new Map();
+  log.forEach(e => { if (e && okHash(e.hash) && !first.has(e.hash)) first.set(e.hash, e.seq); });
+  let h = "", shown = 0;
+  for (let k = log.length - 1; k >= 0 && shown < logMax; k--) if (log[k] && typeof log[k] === "object") { h += logRow(log[k], first, k === log.length - 1); shown++; }
+  if (shown < log.length) h += '<li class="more"><button type="button" class="act" data-more="1">Показати ще</button></li>';
+  return h;
+}
+function focusKey() {   // a render replaces the buttons: remember which one had focus
+  const a = document.activeElement;
+  return a && a.dataset && a.dataset.act && $("cards").contains(a) ? {act: a.dataset.act, b: a.dataset.b, v: a.dataset.v, after: a.dataset.after} : null;
+}
+function refocus(k) {
+  if (!k) return;
+  const q = '[data-act="' + k.act + '"]' + (k.b ? '[data-b="' + k.b + '"]' : "") + (k.v ? '[data-v="' + k.v + '"]' : "") + (k.after !== undefined ? '[data-after="' + k.after + '"]' : "");
+  const el = $("cards").querySelector(q);
+  if (el) el.focus();
+}
+function fillEditor() {
+  const ta = ui && $("cards").querySelector(".ta");
+  if (!ta) return;
+  ta.value = ui.draft;
+  ta.rows = Math.min(16, Math.max(4, ui.draft.split("\n").length + 1));
+  if (ui.focus) { ui.focus = false; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+function paint() {
+  const title = S.state.title || "Без назви", k = focusKey();
+  $("ttl").textContent = title;
+  document.title = title + " - Сценарій";
+  $("hv").textContent = S.head.slice(0, 12);
+  $("exp").href = exportUrl();
+  $("exp").download = title.replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, "-").trim().slice(0, 60) + "-" + S.head.slice(0, 8) + ".txt";
+  $("ver").hidden = $("tools").hidden = false;
+  const dr = $("dr"), drun = !!job && job.kind === "drama";
+  dr.disabled = !!job; dr.toggleAttribute("data-run", drun);
+  dr.innerHTML = drun ? runLabel("Opus читає") : "Драматургія";
+  $("cards").innerHTML = cardsHtml();
+  fillEditor();
+  $("logl").innerHTML = logHtml();
+  $("logn").textContent = String(S.log.length);
+  refocus(k);
+}
+
+/* ---------- actions ---------- */
+function open(kind, b, draft) { ui = {kind, b, draft, focus: true}; paint(); }
+function move(b, dir) {
+  const bs = S.state.blocks, i = bs.findIndex(x => x.id === b), j = i + dir;
+  if (i < 0 || j < 0 || j >= bs.length) return;
+  // after = the block that will stand right before it: up passes one more block, down jumps over the next one
+  return send({type: "move", block: b, after: dir < 0 ? (i > 1 ? bs[i - 2].id : "") : bs[i + 1].id});
+}
+async function save() {
+  if (!ui) return;
+  const ta = $("cards").querySelector(".ta"), text = ta ? ta.value : ui.draft, u = ui;
+  if (!text.trim()) return toast("Текст не може бути порожнім.");
+  if (u.kind === "edit" && text === textOf(u.b)) { ui = null; paint(); return toast(MSG.same_state); }
+  await send(u.kind === "edit" ? {type: "edit", block: u.b, text}
+    : u.kind === "variant" ? {type: "add_variant", block: u.b, text}
+    : {type: "insert", after: u.b, kind: "action", text, speaker: ""}, true);
+}
+/* ---------- AI jobs: a model call outlives one request, so a job is started, then polled ---------- */
+function keep(scope, v) {   // the job id is remembered, so a reload can follow the same job; storage is only a convenience
+  try { if (v) localStorage.setItem(JOB_KEY + scope, JSON.stringify(v)); else localStorage.removeItem(JOB_KEY + scope); } catch (e) { /* private mode */ }
+}
+function kept(scope) {
+  try {
+    const v = JSON.parse(localStorage.getItem(JOB_KEY + scope) || "null");
+    return v && typeof v === "object" && JOB_RE.test(v.job) && Date.now() - v.at < JOB_MAX ? v : null;
+  } catch (e) { return null; }
+}
+async function wait(jid, at) {   // poll every 2 s, give up after 6 minutes -> {result} when done, else {code}
+  let bad = 0;
+  while (Date.now() - at < JOB_MAX) {
+    await sleep(2000);
+    const r = await api("/api/jobs/" + jid), j = r.json;
+    if (r.status === 404) return {code: "no_job"};
+    if (r.ok && j && j.state === "done") return {result: j.result && typeof j.result === "object" ? j.result : {}};
+    if (r.ok && j && j.state === "error") return {code: String(j.code)};
+    bad = r.ok && j ? 0 : bad + 1;   // running or queued: keep waiting; five bad answers in a row: stop
+    if (bad >= 5) return {code: "net"};
+  }
+  return {code: "ai_timeout"};
+}
+const tick = () => document.querySelectorAll(".aiw").forEach(el => { if (job) el.textContent = el.dataset.l + " · " + mmss(Date.now() - job.at); });
+async function startAI(kind, block) {   // kind: "variants" (one block, Sonnet) or "drama" (the whole script, Opus)
+  if (!S || !S.state || job || busy) return;
+  busy = true;
+  const r = await api("/api/scripts/" + S.id + "/ai", kind === "variants" ? {name: who(), task: kind, block} : {name: who(), task: kind});
+  busy = false;
+  if (r.ok && r.json && JOB_RE.test(r.json.job)) follow(kind, r.json.job, Date.now(), block);
+  else toast(why(r));
+}
+async function follow(kind, jid, at, block) {   // a job is running: show it, wait for it, then show what it did
+  job = {kind, block, at};
+  keep(S.id, {job: jid, kind, block, at});
+  const clock = setInterval(tick, 1000);
+  paint();
+  const res = await wait(jid, at);
+  clearInterval(clock); job = null; keep(S.id, null);
+  if (res.code !== undefined) { paint(); return toast(say(res.code)); }
+  const out = res.result;
+  let msg = "Додано варіантів: " + (Math.max(0, parseInt(out.count, 10)) || 0);
+  if (kind === "drama") {   // notes by block: the code picks our words, the model's text never gets here
+    let total = 0, fixed = 0;
+    notes = new Map();
+    for (const n of Array.isArray(out.notes) ? out.notes : []) {
+      if (!n || !okId(n.block) || !own(NOTE, n.code)) continue;
+      notes.set(n.block, (notes.get(n.block) || []).concat({code: n.code, fixed: n.fixed === true}));
+      total++;
+      if (n.fixed === true) fixed++;
+    }
+    msg = total ? "Позначок: " + total + (fixed ? ", виправлень: " + fixed : "") : "Зауважень немає.";
+  }
+  const r = await api("/api/scripts/" + S.id);
+  if (!(r.ok && r.json && take(r.json))) paint();
+  toast(msg);
+}
+async function onCard(ev) {
+  const t = ev.target.closest("[data-act]");
+  if (!t || !S || !S.state) return;
+  const a = t.dataset.act, b = okId(t.dataset.b) ? t.dataset.b : "", v = okId(t.dataset.v) ? t.dataset.v : "";
+  if (a === "cancel") { ui = null; return paint(); }
+  if (a === "save") return save();
+  if (a === "ins") { if (t.dataset.after === "" || okId(t.dataset.after)) open("insert", t.dataset.after, ""); return; }
+  const blk = blockOf(b);
+  if (!blk) return;
+  if (a === "edit" || a === "variant") open(a, b, textOf(b));
+  else if (a === "activate") { if (blk.active !== v) await send({type: "activate", block: b, variant: v}); }
+  else if (a === "drop") await send({type: "drop_variant", block: b, variant: v});
+  else if (a === "rm") { if (confirm("Видалити цей блок? Його можна повернути з журналу.")) await send({type: "remove", block: b}); }
+  else if (a === "up" || a === "down") await move(b, a === "up" ? -1 : 1);
+  else if (a === "ai") await startAI("variants", b);
+  else if (a === "hide") {   // one drama note off the card
+    const list = notes.get(b), rest = list && own(NOTE, t.dataset.code) ? list.filter(x => x.code !== t.dataset.code) : null;
+    if (rest) { if (rest.length) notes.set(b, rest); else notes.delete(b); paint(); }
+  }
+}
+function onKey(ev) {
+  if (!ev.target.classList.contains("ta")) return;
+  if (ev.key === "Escape") { ui = null; paint(); }
+  else if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); save(); }
+}
+function onLog(ev) {
+  const t = ev.target.closest("button");
+  if (!t) return;
+  if (t.dataset.more) { logMax += 100; paint(); }
+  else if (okHash(t.dataset.restore)) send({type: "restore", hash: t.dataset.restore});
+}
+$("dr").addEventListener("click", () => startAI("drama", ""));
+$("cp").addEventListener("click", async () => {
+  if (!S || !S.state) return;
+  const got = fetch(exportUrl(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("export"); return r.blob(); });
+  got.catch(() => {});
+  let ok = false;
+  try {
+    // Safari wants the write inside the click, so the text goes in as a promise
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({"text/plain": got.then(b => new Blob([b], {type: "text/plain"}))})]);
+    else await navigator.clipboard.writeText(await (await got).text());
+    ok = true;
+  } catch (e) {
+    try {   // the async clipboard can be refused (embedded view, plain http): the old way still works in most of those
+      const ta = document.createElement("textarea");
+      ta.value = await (await got).text();
+      ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand("copy");
+      ta.remove(); $("cp").focus();
+    } catch (e2) { /* the toast below says it */ }
+  }
+  toast(ok ? "Сценарій скопійовано." : "Не вдалося скопіювати. Скористайтеся «Експорт».");
+});
+
+/* ---------- views ---------- */
+function mountNew() {
+  app.innerHTML = '<form class="new" id="nf" novalidate>' +
+    '<div class="seg" role="group" aria-label="Режим"><button type="button" data-mode="script" aria-pressed="true">Сценарій</button><button type="button" data-mode="idea" aria-pressed="false">Ідея</button></div>' +
+    '<label for="nt">Назва</label><input id="nt" type="text" maxlength="120" autocomplete="off" placeholder="Без назви">' +
+    '<label for="ns" id="nl">Сценарій</label><textarea id="ns"></textarea><textarea id="ni" maxlength="2000" hidden></textarea>' +
+    '<div class="row"><span class="stat" id="nsz"></span><button type="submit" class="act" data-acc id="go" disabled>Розібрати</button></div></form>';
+  const nf = $("nf"), nt = $("nt"), ns = $("ns"), ni = $("ni"), go = $("go"), sz = $("nsz");
+  let idea = false, running = false;   // idea: the Ідея switch is on; running: Opus is writing
+  const upd = () => {
+    const src = idea ? ni.value : ns.value, n = idea ? src.length : new TextEncoder().encode(src).length, over = idea ? n > 2000 : n > 200 * 1024;
+    sz.textContent = idea ? n + " з 2000" : (n / 1024).toFixed(1).replace(".", ",") + " з 200 КБ";
+    sz.classList.toggle("err", over);
+    if (!running) go.disabled = !src.trim() || over;
+  };
+  const mode = on => {
+    idea = on;
+    nf.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.mode === "idea") === on)));
+    ns.hidden = on; ni.hidden = !on;
+    $("nl").textContent = on ? "Ідея" : "Сценарій"; $("nl").htmlFor = on ? "ni" : "ns";
+    nt.placeholder = on ? "З початку ідеї" : "Без назви";
+    go.textContent = on ? "Написати сценарій" : "Розібрати";
+    upd();
+  };
+  const lock = on => {   // while Opus writes, nothing can be changed
+    running = on;
+    nf.querySelectorAll("input, textarea, .seg button").forEach(el => { el.disabled = on; });
+    if (!on) { go.textContent = idea ? "Написати сценарій" : "Розібрати"; upd(); }
+  };
+  async function writing(jid, at) {   // the idea job: the button shows the clock, then the new script opens
+    lock(true); go.disabled = true;
+    const show = () => { go.textContent = "Opus пише сценарій · " + mmss(Date.now() - at); };
+    show();
+    const clock = setInterval(show, 1000), res = await wait(jid, at);
+    clearInterval(clock); keep("idea", null);
+    if (res.result && JOB_RE.test(res.result.id)) { location.assign("/script/" + res.result.id); return; }
+    lock(false);
+    toast(say(res.code || "ai_failed", true));
+  }
+  nf.querySelector(".seg").addEventListener("click", ev => { const b = ev.target.closest("[data-mode]"); if (b && !running) mode(b.dataset.mode === "idea"); });
+  ns.addEventListener("input", upd);
+  ni.addEventListener("input", upd);
+  nf.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (go.disabled || running) return;
+    go.disabled = true;
+    const title = nt.value.trim();
+    if (idea) {
+      const r = await api("/api/ai/idea", {name: who(), title, idea: ni.value});
+      if (r.ok && r.json && JOB_RE.test(r.json.job)) {
+        const at = Date.now();
+        keep("idea", {job: r.json.job, at, title, idea: ni.value});
+        return writing(r.json.job, at);
+      }
+      toast(why(r, true));
+    } else {
+      const r = await api("/api/scripts", {name: who(), title, text: ns.value});
+      if (r.ok && r.json && /^[0-9a-f]{16}$/.test(r.json.id)) { location.assign("/script/" + r.json.id); return; }
+      toast(why(r));
+    }
+    upd();
+  });
+  mode(false);
+  const k = kept("idea");   // a reload while Opus was writing: follow the same job
+  if (k) {
+    mode(true);
+    nt.value = typeof k.title === "string" ? k.title.slice(0, 120) : ""; ni.value = typeof k.idea === "string" ? k.idea.slice(0, 2000) : "";
+    upd(); writing(k.job, k.at);
+  } else ns.focus();
+}
+async function mountScript(id) {
+  S = {id, head: "", state: null, log: []};
+  app.innerHTML = '<div class="cols"><section id="cards" aria-label="Картки сценарію"><p class="msg">Завантаження…</p></section>' +
+    '<aside id="log"><button type="button" class="lt" id="logt" aria-expanded="true" aria-controls="logb"><span>Журнал</span><span class="stat" id="logn"></span>' +
+    '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<div id="logb"><ul id="logl"></ul></div></aside></div>';
+  const box = $("log"), cards = $("cards");
+  if (window.matchMedia("(max-width:900px)").matches) { box.classList.add("shut"); $("logt").setAttribute("aria-expanded", "false"); }
+  $("logt").addEventListener("click", () => { box.classList.toggle("shut"); $("logt").setAttribute("aria-expanded", String(!box.classList.contains("shut"))); });
+  cards.addEventListener("click", onCard);
+  cards.addEventListener("keydown", onKey);
+  cards.addEventListener("input", ev => { if (ui && ev.target.classList.contains("ta")) ui.draft = ev.target.value; });
+  $("logl").addEventListener("click", onLog);
+  const r = await api("/api/scripts/" + id);
+  if (r.ok && r.json && take(r.json)) {
+    const k = kept(id);   // a reload while an AI job was running: follow the same job
+    if (k && (k.kind === "drama" || (k.kind === "variants" && okId(k.block)))) follow(k.kind, k.job, k.at, k.kind === "drama" ? "" : k.block);
+    return;
+  }
+  app.innerHTML = '<p class="msg">' + (r.status === 404 ? MSG.no_script : "Не вдалося завантажити сценарій.") + '</p><p class="msg"><a class="act" href="/script">Новий</a></p>';
+}
+
+const path = location.pathname.replace(/\/+$/, "");
+const m = /^\/script\/([0-9a-f]{16})$/.exec(path);
+if (path === "/script") mountNew();
+else if (m) mountScript(m[1]);
+else app.innerHTML = '<p class="msg">Такої сторінки нема.</p><p class="msg"><a class="act" href="/script">Новий</a></p>';
+})();
+</script>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Відтворення сесії - Smart Canvas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0B0C0F;--surface:#15171B;--raise:#1B1D22;--veil:rgba(11,12,15,.82);--line:#26292E;--line2:#3A3D43;--dot:#1A1C20;--ink:#EBEDEF;--muted:#A3A6AD;--dim:#80838A;--accent:#6DA7FD;--accent-soft:rgba(109,167,253,.14);--accent-line:rgba(109,167,253,.45);
+--fs1:11px;--fs2:12px;--fs3:14px;--r1:4px;--r2:8px;--r3:12px;
+--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg);color:var(--ink);font:400 var(--fs3)/20px var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.bar{display:flex;align-items:center;gap:16px;min-width:0;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--veil)}
+.bar a{flex:none;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 8px;border:1px solid var(--line);border-radius:var(--r2);color:var(--muted);text-decoration:none;font:500 var(--fs2)/16px var(--sans);transition:background .12s,color .12s,border-color .12s}
+.bar a:hover{border-color:var(--line2);color:var(--ink);background:rgba(255,255,255,.05)}
+.bar a:focus-visible,.btn:focus-visible,#seek:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#meta{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 var(--fs1)/16px var(--mono);color:var(--dim)}
+#meta b{color:var(--ink);font:500 var(--fs2)/16px var(--sans)}
+#stage{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;padding:12px;background-image:radial-gradient(var(--dot) 1.3px,transparent 1.4px);background-size:24px 24px}
+#box{position:relative;flex:none;overflow:hidden;border:1px solid var(--line2);border-radius:var(--r2);background:var(--bg);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+#frame{position:absolute;left:0;top:0;display:block;border:0;background:var(--bg);transform-origin:0 0}   /* the frame has the recorded size and is scaled down: a transform does not shrink layout, so it must not take part in it */
+#caption,#badge{position:absolute;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:4px 12px;border:1px solid var(--line2);border-radius:var(--r2);
+background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:400 var(--fs2)/16px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#caption{bottom:20px;color:var(--ink)}
+#badge{top:20px;color:var(--muted)}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:400 var(--fs2)/16px var(--sans);color:var(--muted)}
+.ctl{display:grid;grid-template-columns:auto auto auto minmax(140px,1fr);align-items:center;gap:16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--veil)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r2);background:transparent;color:var(--muted);font:500 var(--fs2)/16px var(--sans);cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.btn:hover{border-color:var(--line2);color:var(--ink);background:rgba(255,255,255,.05)}
+.btn:active{background:rgba(255,255,255,.09)}
+.btn:disabled{opacity:.45;cursor:default}
+#play{width:32px;padding:0;border-color:var(--accent);background:var(--accent);color:var(--bg)}
+#play:hover{background:var(--accent);color:var(--bg);filter:brightness(1.1)}
+#play:disabled{border-color:var(--line);background:transparent;color:var(--muted);filter:none}
+.speeds{display:inline-flex;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.speeds .btn{height:30px;border:0;border-radius:0;padding:0 12px}
+.speeds .btn+.btn{border-left:1px solid var(--line)}
+.speeds .btn[aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
+#clock{font:400 var(--fs1)/16px var(--mono);color:var(--dim);white-space:nowrap}
+.track{position:relative;height:32px;display:flex;align-items:center}
+#ticks{position:absolute;left:8px;right:8px;top:50%;height:12px;margin-top:-6px;pointer-events:none}
+#ticks i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;border-radius:1px;background:var(--accent);opacity:.5}
+#seek{position:relative;width:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none;height:32px;cursor:pointer}
+#seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line2)}
+#seek::-moz-range-track{height:4px;border-radius:2px;background:var(--line2)}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border:2px solid var(--bg);border-radius:50%;background:var(--ink)}
+#seek::-moz-range-thumb{width:8px;height:8px;border:2px solid var(--bg);border-radius:50%;background:var(--ink)}
+@media (max-width:640px){
+  .ctl{grid-template-columns:auto 1fr auto;gap:8px 16px}
+  .track{grid-column:1/-1}
+  .speeds{justify-self:start}
+  #clock{justify-self:end}
+}
+@media (pointer:coarse){#seek::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px}.btn,.bar a{height:36px;min-width:36px}.speeds .btn{height:34px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a id="back" href="/admin"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Сесії</a>
+  <div id="meta">Завантаження...</div>
+</header>
+<main id="stage">
+  <div id="box"><iframe id="frame" title="Дошка в момент запису" width="1280" height="800"></iframe></div>
+  <div id="badge" hidden></div>
+  <div id="caption" hidden></div>
+  <div id="msg" hidden></div>
+</main>
+<footer class="ctl">
+  <button class="btn" id="play" type="button" aria-label="Відтворити" title="Відтворити (пробіл)" disabled></button>
+  <div class="speeds" role="group" aria-label="Швидкість">
+    <button class="btn" type="button" data-sp="1" aria-pressed="true">1x</button>
+    <button class="btn" type="button" data-sp="2" aria-pressed="false">2x</button>
+    <button class="btn" type="button" data-sp="4" aria-pressed="false">4x</button>
+  </div>
+  <span id="clock">0:00 / 0:00</span>
+  <div class="track"><div id="ticks"></div><input id="seek" type="range" min="0" max="0" value="0" step="1" aria-label="Таймлайн" disabled></div>
+</footer>
+<script src="/_sc/replay_core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.SCReplayCore;
+  var $ = function (id) { return document.getElementById(id); };
+  var parts = location.pathname.split("/"), sid = parts[parts.length - 1];
+  var key = new URLSearchParams(location.search).get("k") || "", q = "?k=" + encodeURIComponent(key);
+  var frame = $("frame"), seek = $("seek"), playBtn = $("play");
+  var ix = null, duration = 0, T = 0, playing = false, speed = 1, lastAt = 0, ready = false, curW = 0, curH = 0;
+
+  var ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .92.5l8.1-5.2a.6.6 0 0 0 0-1L5.42 2.3a.6.6 0 0 0-.92.5z"/></svg>';
+  var ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>';
+  $("back").href = "/admin" + q;
+  playBtn.innerHTML = ICON_PLAY;
+
+  function message(text) { var m = $("msg"); m.textContent = text || ""; m.hidden = !text; }
+
+  function fitFrame() {
+    var box = $("stage").getBoundingClientRect();
+    var f = Math.min(1, (box.width - 24) / curW, (box.height - 24) / curH);
+    if (!(f > 0)) f = 1;
+    frame.style.width = curW + "px";
+    frame.style.height = curH + "px";
+    frame.style.transform = "scale(" + f + ")";
+    $("box").style.width = Math.round(curW * f) + "px";
+    $("box").style.height = Math.round(curH * f) + "px";
+  }
+
+  function draw() {
+    if (!ix) return;
+    var st = C.stateAt(ix, T);
+    if (st.vw !== curW || st.vh !== curH) { curW = st.vw; curH = st.vh; fitFrame(); }
+    $("clock").textContent = C.fmt(T) + " / " + C.fmt(duration);
+    seek.value = String(Math.round(T));
+    $("caption").textContent = st.caption;
+    $("caption").hidden = !st.caption;
+    var b = st.hidden ? "Вкладка неактивна" : !st.focused ? "Вікно без фокуса" : "";
+    $("badge").textContent = b;
+    $("badge").hidden = !b;
+    var w = ready && frame.contentWindow;
+    if (w && w.SCReplay) w.SCReplay.render(st);
+  }
+
+  function setPlaying(on) {
+    if (on && T >= duration) T = 0;
+    playing = on && duration > 0;
+    playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+    playBtn.setAttribute("aria-label", playing ? "Пауза" : "Відтворити");
+    playBtn.title = (playing ? "Пауза" : "Відтворити") + " (пробіл)";
+    if (playing) { lastAt = performance.now(); requestAnimationFrame(tick); }
+    draw();
+  }
+  function tick(now) {
+    if (!playing) return;
+    T = Math.min(duration, T + (now - lastAt) * speed);
+    lastAt = now;
+    draw();
+    if (T >= duration) return setPlaying(false);
+    requestAnimationFrame(tick);
+  }
+  function jump(ms) { T = Math.max(0, Math.min(duration, ms)); draw(); }
+
+  playBtn.addEventListener("click", function () { setPlaying(!playing); });
+  seek.addEventListener("input", function () { jump(+seek.value); });
+  document.querySelectorAll("[data-sp]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      speed = +b.getAttribute("data-sp");
+      document.querySelectorAll("[data-sp]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+    });
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.key === " " && ev.target !== playBtn && !(ev.target.closest && ev.target.closest("[data-sp]"))) { ev.preventDefault(); if (!playBtn.disabled) setPlaying(!playing); }
+    else if (ev.key === "ArrowLeft") { ev.preventDefault(); jump(T - (ev.shiftKey ? 30000 : 5000)); }
+    else if (ev.key === "ArrowRight") { ev.preventDefault(); jump(T + (ev.shiftKey ? 30000 : 5000)); }
+  });
+  window.addEventListener("resize", function () { if (curW) fitFrame(); });
+
+  function fillMeta(st) {
+    var geo = st.geo || {}, place = [geo.country, geo.city].filter(Boolean).join(", ");
+    var when = st.srv ? new Date(st.srv).toLocaleString("uk-UA", { dateStyle: "short", timeStyle: "medium" }) : "";
+    var el = $("meta");
+    el.innerHTML = "";
+    var name = document.createElement("b");
+    name.textContent = st.name || "(без імені)";
+    el.appendChild(name);
+    el.appendChild(document.createTextNode([place, when, st.vw && st.vh ? st.vw + "x" + st.vh : ""].filter(Boolean).map(function (x) { return " · " + x; }).join("")));
+  }
+
+  function fillTicks() {
+    var box = $("ticks");
+    box.innerHTML = "";
+    if (!duration) return;
+    ix.clicks.forEach(function (c) {
+      var i = document.createElement("i");
+      i.style.left = (c.t / duration * 100) + "%";
+      box.appendChild(i);
+    });
+  }
+
+  fetch("/admin/data/" + sid + ".jsonl" + q).then(function (r) {
+    if (!r.ok) throw new Error(String(r.status));
+    return r.text();
+  }).then(function (text) {
+    var events = C.parse(text);
+    ix = C.index(events);
+    duration = ix.duration;
+    seek.max = String(duration);
+    seek.disabled = playBtn.disabled = !duration;
+    fillMeta(ix.start || {});
+    fillTicks();
+    var st = C.stateAt(ix, 0);
+    curW = st.vw; curH = st.vh;
+    fitFrame();
+    frame.src = "/admin/canvas" + q;
+    frame.addEventListener("load", function () {
+      var w = frame.contentWindow;
+      if (!w || w.location.pathname !== "/admin/canvas") return;   // the empty frame loads about:blank first
+      if (!w.SCReplay) return message("Дошка не завантажилась.");
+      w.SCReplay.ready.then(function () { ready = true; message(""); draw(); });
+    });
+  }).catch(function () {
+    $("meta").textContent = "Сесію не завантажено.";
+    message("Не вдалося завантажити сесію. Перевірте посилання й токен.");
+  });
+})();
+</script>
+</body>
+</html>

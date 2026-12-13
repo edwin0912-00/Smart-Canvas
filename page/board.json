@@ -1,0 +1,116 @@
+{
+  "nodes": [
+    {
+      "id": "scene0",
+      "type": "user",
+      "title": "Night drive",
+      "sub": "Seven shots in the rain",
+      "status": "done",
+      "path": null,
+      "x": null,
+      "y": null
+    },
+    {
+      "id": "scene1",
+      "type": "script",
+      "title": "Script",
+      "sub": "A knock at the window",
+      "status": "done",
+      "path": null,
+      "x": null,
+      "y": null
+    },
+    {
+      "id": "scene2",
+      "type": "universe",
+      "title": "Visual direction",
+      "sub": "Amber street lights",
+      "status": "done",
+      "path": null,
+      "x": null,
+      "y": null
+    },
+    {
+      "id": "scene3",
+      "type": "gen",
+      "title": "Interior",
+      "sub": "Driver at the wheel",
+      "status": "done",
+      "path": null,
+      "x": null,
+      "y": null
+    },
+    {
+      "id": "scene4",
+      "type": "gen",
+      "title": "Exterior",
+      "sub": "Rain on the road",
+      "status": "done",
+      "path": null,
+      "x": null,
+      "y": null
+    },
+    {
+      "id": "scene5",
+      "type": "qc",
+      "title": "Continuity",
+      "sub": "Check wet coat and keys",
+      "status": "blocked",
+      "path": null,
+      "x": null,
+      "y": null
+    },
+    {
+      "id": "scene6",
+      "type": "deliver",
+      "title": "Edit",
+      "sub": "Review the cut",
+      "status": "done",
+      "path": null,
+      "x": null,
+      "y": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "scene0",
+      "to": "scene1",
+      "why": "Input"
+    },
+    {
+      "from": "scene0",
+      "to": "scene2",
+      "why": "Input"
+    },
+    {
+      "from": "scene1",
+      "to": "scene3",
+      "why": "Input"
+    },
+    {
+      "from": "scene2",
+      "to": "scene3",
+      "why": "Input"
+    },
+    {
+      "from": "scene2",
+      "to": "scene4",
+      "why": "Input"
+    },
+    {
+      "from": "scene3",
+      "to": "scene5",
+      "why": "Input"
+    },
+    {
+      "from": "scene4",
+      "to": "scene5",
+      "why": "Input"
+    },
+    {
+      "from": "scene5",
+      "to": "scene6",
+      "why": "Input"
+    }
+  ]
+}
