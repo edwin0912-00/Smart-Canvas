@@ -93,4 +93,8 @@ Verified output (synthetic graph with cycle, premature `done`, and orphan node):
 - `test/logic.test.js`, `test/graph.test.js` — 48 Node test cases covering every failure code in `CODES`.
 - `docs/seven-rain-flow.png` — Continuity graph rendered from `fixtures/seven_rain/storyboard.json`.
 
-The private campaign board was replaced by synthetic data. IBM Plex fonts by IBM use the SIL Open Font License. No additional reuse license is granted for the application code.
+The private campaign board was replaced by synthetic data. IBM Plex fonts by IBM use the SIL Open Font License.
+
+## Authorship and rights
+
+Original project code by [Edwin Novak](https://github.com/edwin0912-00). Publication grants no additional license to reuse, modify or redistribute this work. Existing licenses, contributor rights and third-party notices remain in effect.
