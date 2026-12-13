@@ -2,7 +2,6 @@
 
 Pure functions (normalize, parse, export, state_hash, block_hash, apply_op) plus ScriptStore,
 which keeps one directory per script: log.jsonl (append only) and snaps/<hash>.json.
-Spec: docs/superpowers/specs/2026-11-03-script-roundtrip-design.md
 """
 from __future__ import annotations
 

@@ -440,7 +440,7 @@ function doApprove(jid) {
 const dirty = () => fixes.length > 0 || Object.keys(picked).length > 0 || Object.keys(added).length > 0;
 function reset() { SB = clone(SB0); picked = {}; approved = {}; fixes = []; added = {}; ghosts = {}; flagged = new Set(); drama = []; sel = null; fixPlan = null; note = null; store.clear(); render(); touched = false; fit(); }
 
-/* ---------- export: approved.json for the next step (tz-flow) ---------- */
+/* ---------- export: approved.json for the next workflow step ---------- */
 const cap = async name => { try { return (await window.claude?.use?.(name)) ?? null; } catch { return null; } };
 const inRuntime = !!(window.claude && typeof window.claude.use === "function");   // the artifact runtime hands files out through `downloads`; anywhere else a Blob link does
 let dl = null, sayTimer = 0;

@@ -3,7 +3,6 @@
 Three tasks: idea -> script (Opus), block -> 3 variants (Sonnet), script -> drama notes with fixes (Opus).
 Model output is data: the script goes through the normal parser, JSON answers are cleaned against the state.
 Jobs run in threads because a model call outlives the Cloudflare request limit.
-Spec: docs/superpowers/specs/2026-11-03-ai-script-design.md
 """
 from __future__ import annotations
 

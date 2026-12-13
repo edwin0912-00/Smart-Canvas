@@ -2,5 +2,4 @@ node_modules/
 __pycache__/
 .pytest_cache/
 .DS_Store
-fixtures/pack40/img/
 server/data/
